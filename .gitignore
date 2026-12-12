@@ -1,9 +1,5 @@
-node_modules/
-build/
 .dot-agent-deck/
-.svelte-kit/
 target/
-src-tauri/gen/
 doc/static.files/
 doc/search.index/
 doc/src/

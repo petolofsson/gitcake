@@ -12,7 +12,6 @@ Personal work tracker for developers, backed by a dedicated git repo. Track slic
 | TUI | Rust + ratatui (`gitcake-tui`, binary: `gitcake`) |
 | CLI | Rust (`gitcake-tui`, same binary: `gitcake`) |
 | MCP server | Rust (`gitcake-mcp`, binary: `gitcake-mcp`) |
-| GUI (future) | Tauri v2 + Svelte (`gitcake-gui`) |
 | Git operations | Shell out to system `git` binary |
 
 ```
@@ -21,7 +20,6 @@ gitcake/
   core/             ← gitcake-core: business logic, no UI dependencies
   tui/              ← gitcake-tui: ratatui TUI + CLI subcommands, binary: gitcake
   mcp/              ← gitcake-mcp: MCP server, binary: gitcake-mcp
-  src-tauri/        ← gitcake-gui: Tauri GUI (future)
 ```
 
 ---
@@ -48,7 +46,7 @@ gitcake/
 - `owner: alice-smith` → appears in Alice's personal view
 - No `owner:` field → appears in the shared backlog view
 - Done slices stay in their type folder — status is frontmatter only, no file moves
-- Auto-migrates v1 repos (personal folders + backlog/) on first open
+- Converts recognized v1 files locally on open. Review and commit tracked moves explicitly. See [ADR 0009](docs/adr/0009-local-writes-and-explicit-git.md).
 
 ---
 
@@ -157,7 +155,8 @@ Slices can exist without a cake (standalone). Cakes can exist with zero slices.
 open → in-progress → done
 ```
 
-Cycling wraps: `done` → `in-progress`. Transition is explicit (F key) in personal context. In backlog context, F claims the selected slice into your personal list; Ctrl+A opens a user picker to assign to anyone.
+In personal detail, Space cycles status. After `done` the next state is
+`in-progress`. In Backlog use Ctrl+R to assign a slice before advancing it.
 
 ---
 
@@ -168,7 +167,7 @@ Cycling wraps: `done` → `in-progress`. Transition is explicit (F key) in perso
 | Key | Action |
 |---|---|
 | `W` / `↑`  `S` / `↓` | Navigate |
-| `Enter` | View slice detail |
+| `D` | View slice detail |
 | `Ctrl+V` | Create new slice |
 | `Q` / `/` | Filter — matches title, hex ID, owner, type, status, `ai_flagged`, `urgent`, `high`. Prefix `@` for owner, `!` to exclude, `#` for cake name. `Esc` to clear |
 | `Ctrl+R` | Assign slice to any user (opens picker) |
@@ -176,7 +175,7 @@ Cycling wraps: `done` → `in-progress`. Transition is explicit (F key) in perso
 | `Ctrl+D` | Permanently delete slice |
 | `Shift+T` | Pull |
 | `Ctrl+T` | Push (commit + push) |
-| `H` | Toggle DONE section visibility |
+| `Shift+H` | Toggle DONE section visibility |
 | `Tab` | Cycle view forward: Personal → Planner → Backlog |
 | `Shift+Tab` | Cycle view in reverse |
 | `Ctrl+Q` | Quit |
@@ -218,7 +217,6 @@ Three-block layout: left column splits into **SLICE PROPERTIES** (top) and **CAK
 | `1`–`6` | Directly cycle/toggle the corresponding field |
 | `F` | Cycle the focused field's value |
 | `Space` | Cycle status directly |
-| `B` | Add a bite (sub-task) |
 | `E` | Edit title + description in `$EDITOR` |
 | `Tab` / `Shift+Tab` | Cycle to next/previous slice in the same cake |
 | `Ctrl+R` | Assign slice to any user |
@@ -234,7 +232,9 @@ Three-block layout: left column splits into **SLICE PROPERTIES** (top) and **CAK
 
 Filter persists across screen transitions (detail, edit, assign) until Esc is pressed.
 
-Auto-pulls on open. Prompts to push on quit if uncommitted changes exist.
+Open works offline. Quit offers to push uncommitted changes in managed
+folders. The [Git behavior guide](README.md#git-behavior) covers explicit
+Pull, Push and CLI/MCP sync.
 
 ---
 
@@ -272,7 +272,7 @@ Tools: `list_slices`, `create_slice`, `get_slice`, `edit_slice`, `start_slice`, 
 
 - `create_slice` — accepts `title`, `type`, `assignee`, `description`, `priority`, `order`, `parent_id`. Returns full slice JSON.
 - `get_slice` — fetch one slice by ID, returns full JSON including description body.
-- `edit_slice` — update any field (`title`, `description`, `priority`, `blocked`, `order`, `parent_id`). Omit a field to leave it unchanged. Pass `""` for `description` or `parent_id` to clear the field.
+- `edit_slice` — update any field (`title`, `description`, `priority`, `ai_flagged`, `order`, `parent_id`). Omit a field to leave it unchanged. Pass `""` for `description` or `parent_id` to clear the field.
 
 Note: cake operations not yet exposed via MCP tools.
 

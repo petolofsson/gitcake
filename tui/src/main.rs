@@ -1,14 +1,16 @@
+#![forbid(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
+
 mod app;
 mod cli;
 mod config;
 mod ui;
 
-use std::{io, time::Duration};
+use std::io;
 
 use clap::Parser;
 use crossterm::{
-    event,
-    execute,
+    event, execute,
     terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
 use ratatui::{backend::CrosstermBackend, Terminal};
@@ -56,21 +58,16 @@ fn main() -> io::Result<()> {
     result
 }
 
-fn run_tui(
-    terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
-    app: &mut App,
-) -> io::Result<()> {
+fn run_tui(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>, app: &mut App) -> io::Result<()> {
+    let theme = ui::Theme::from_config(&app.config.theme);
     loop {
         if app.needs_clear {
             terminal.clear()?;
             app.needs_clear = false;
         }
-        terminal.draw(|f| ui::draw(f, app))?;
+        terminal.draw(|f| ui::draw(f, app, &theme))?;
 
-        if event::poll(Duration::from_millis(100))? {
-            let ev = event::read()?;
-            app.handle_event(ev);
-        }
+        app.handle_event(event::read()?);
 
         if app.should_quit {
             break;

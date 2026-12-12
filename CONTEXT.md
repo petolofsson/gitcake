@@ -16,13 +16,13 @@
 
 **Backlog view**: Filtered view showing all slices where `owner` is empty, across all type folders.
 
-**Type folders**: `tasks/`, `bugs/`, `incidents/` at the repo root. All slices live here regardless of status or owner. No files move after initial creation.
+**Type folders**: `tasks/`, `bugs/`, `incidents/` at the repo root. All slices live here regardless of status or owner. Changing type moves the file.
 
-**Cake Repo**: The dedicated git repository used as source of truth for all slices. Separate from code repos. Must have a remote configured.
+**Cake Repo**: The dedicated git repository used as source of truth for all slices. Separate from code repos. Team sync needs an upstream branch.
 
-**Claim**: Taking ownership of a backlog slice by setting `owner` to the current user. Fast path: F key. No file move — the slice stays in its type folder.
+**Claim**: Taking ownership of a backlog slice by setting `owner` to the current user. Use Ctrl+R to assign it to yourself. No file move — the slice stays in its type folder.
 
-**Sync**: Explicit operation only — commit all type folder changes and push. Never automatic.
+**Sync**: CLI and MCP pull, commit managed changes and push on request. The TUI has separate Pull and Push commands.
 
 **Core Library**: `gitcake-core` — all business logic, no UI dependencies. The open API that all frontends depend on.
 

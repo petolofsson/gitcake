@@ -41,15 +41,15 @@ pub enum Priority {
 impl<'de> serde::Deserialize<'de> for Priority {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         match String::deserialize(d)?.as_str() {
-            "urgent"         => Ok(Priority::Urgent),
-            "high"           => Ok(Priority::High),
-            "low"            => Ok(Priority::Normal), // migrate old repos
-            _                => Ok(Priority::Normal),
+            "urgent" => Ok(Priority::Urgent),
+            "high" => Ok(Priority::High),
+            "low" => Ok(Priority::Normal), // migrate old repos
+            _ => Ok(Priority::Normal),
         }
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Task {
     pub id: String,
     /// Derived from the parent folder name (tasks/, bugs/, incidents/).
@@ -104,4 +104,29 @@ pub struct TaskPatch {
     pub order: Option<Option<u32>>,
     pub parent_id: Option<Option<String>>,
     pub cake_id: Option<Option<String>>,
+}
+
+impl TaskPatch {
+    /// CLI and MCP both use an empty string to clear a nullable text field.
+    pub fn from_input(
+        title: Option<String>,
+        description: Option<String>,
+        priority: Option<Priority>,
+        ai_flagged: Option<bool>,
+        order: Option<u32>,
+        parent: Option<String>,
+    ) -> Self {
+        fn nullable(value: String) -> Option<String> {
+            (!value.is_empty()).then_some(value)
+        }
+        Self {
+            title,
+            description: description.map(nullable),
+            priority,
+            ai_flagged,
+            order: order.map(Some),
+            parent_id: parent.map(nullable),
+            cake_id: None,
+        }
+    }
 }

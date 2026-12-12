@@ -1,14 +1,16 @@
 # TUI as primary v1 interface (ratatui)
 
-The primary v1 interface is a ratatui terminal UI (`cake` binary), not a GUI desktop app. It is designed to run in a terminal split pane alongside other developer tools — Claude Code, an editor, or a shell — keeping slices permanently visible in the developer's native workspace.
+The primary interactive interface is a Ratatui terminal UI in the `gitcake`
+binary. It runs in a split pane alongside an editor, shell or agent so the
+developer can keep slices visible while working.
 
-A GUI (floating widget, Tauri app) was the original design. It was replaced because the target user — a terminal-native developer — already has a terminal open at all times. A split pane in that terminal is more persistently visible than a floating GUI window, works over SSH, requires no desktop permissions, and ships as a single binary with no system dependencies beyond the Rust toolchain.
+The original design used a floating desktop widget. The team chose a terminal
+interface because it works over SSH, requires no desktop permissions and fits
+the tools developers already use.
 
-The GUI is preserved as a future deliverable (`src-tauri/`) and may be built by the community using `gitcake-core` as a library.
+## Amendment · 2026-12-12
 
-## Interface roadmap
-
-1. **TUI** (`cake`) — v1, interactive, humans
-2. **CLI subcommands** (`cake list`, `cake create`, etc.) — planned, non-interactive, scripts and AI agents
-3. **MCP server** (`gitcake-mcp`) — planned, typed AI tool integration
-4. **GUI** (`gitcake-gui`) — future, floating widget
+The desktop scaffold was removed from the workspace and roadmap. Maintaining
+a second UI and its separate build tools added overhead to a terminal-focused
+project. The supported interfaces are the TUI and CLI in `gitcake` and the
+`gitcake-mcp` server. They use the [shared Rust core](0006-cargo-workspace-with-shared-core.md).

@@ -1,13 +1,12 @@
 # Cargo workspace with a shared core library
 
-The project is structured as a Cargo workspace. `gitcake-core` contains all business logic. All other crates — TUI, CLI, MCP server, GUI — are frontends that depend on core and contain no business logic.
+The Cargo workspace has three crates. The terminal and MCP interfaces share
+business logic through `gitcake-core`. See the [interface decision](0003-tui-as-primary-interface.md).
 
 ```
 gitcake-core    ← business logic, no UI dependencies
-gitcake-tui     ← ratatui TUI (v1)
-gitcake-cli     ← CLI subcommands (planned)
-gitcake-mcp     ← MCP server for AI integration (planned)
-gitcake-gui     ← Tauri GUI (future)
+gitcake-tui     ← Ratatui TUI and CLI subcommands
+gitcake-mcp     ← MCP server for AI integration
 ```
 
 This makes the open-source extension model explicit: anyone can build a new frontend — a VS Code extension, a Neovim plugin, a web dashboard, an AI agent — by depending on `gitcake-core` without forking the whole project. It also allows each frontend to be developed and released independently, and keeps the core library testable in isolation.
@@ -16,4 +15,4 @@ The alternative — a single crate with logic and UI intertwined — was rejecte
 
 ## Rule
 
-`gitcake-core` must never import `ratatui`, `crossterm`, `tauri`, or any other UI/platform crate. See CODERULES.md Rule 9.
+`gitcake-core` must never import `ratatui`, `crossterm`, or any other UI/platform crate. See CODERULES.md Rule 9.
